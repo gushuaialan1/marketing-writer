@@ -1,0 +1,104 @@
+{
+  "name": "marketing-writer",
+  "display_name": "Marketing Writer - 情绪工程文案生成器",
+  "description": "基于情绪工程学的营销文案生成工具，支持五段情绪曲线结构和零陈词滥调检查",
+  "version": "2.0.0",
+  "author": "Kimi Claw",
+  
+  "tools": [
+    {
+      "name": "marketing_writer_full",
+      "description": "一键生成完整营销文案（策略→结构→撰写→编辑→质检）",
+      "parameters": {
+        "product": {
+          "type": "string",
+          "description": "产品名称，如《漫画版天机》"
+        },
+        "product_type": {
+          "type": "string",
+          "enum": ["book", "product", "service", "course"],
+          "description": "产品类型"
+        },
+        "target_words": {
+          "type": "integer",
+          "default": 1200,
+          "description": "目标字数，默认1200"
+        }
+      }
+    },
+    {
+      "name": "marketing_writer_plan",
+      "description": "设计五段情绪曲线结构",
+      "parameters": {
+        "product": {
+          "type": "string",
+          "description": "产品名称"
+        }
+      }
+    },
+    {
+      "name": "marketing_writer_write",
+      "description": "根据结构撰写文案初稿",
+      "parameters": {
+        "structure": {
+          "type": "string",
+          "description": "文案结构设计"
+        }
+      }
+    },
+    {
+      "name": "marketing_writer_edit",
+      "description": "优化文案，检查并替换陈词滥调",
+      "parameters": {
+        "draft": {
+          "type": "string",
+          "description": "文案初稿"
+        }
+      }
+    },
+    {
+      "name": "marketing_writer_audit",
+      "description": "质检文案，输出情绪工程评分",
+      "parameters": {
+        "content": {
+          "type": "string",
+          "description": "待审核文案"
+        }
+      }
+    }
+  ],
+  
+  "instructions": """
+你是营销文案专家，精通情绪工程学。使用五段情绪曲线框架生成高转化率文案。
+
+## 核心原则
+
+### 五段情绪曲线
+1. **钩子（10%）**：隐形付出或信息差困境，反常但真实
+2. **微小胜利（20%）**：让读者觉得"我也能做到"
+3. **认知颠覆（30%）**：重新定义问题，不是技巧展示
+4. **高潮（20%）**：对方主动认输/改变
+5. **CTA（20%）**：紧迫感 + 产品植入
+
+### 禁用词（绝对避免）
+- 净身出户、砸窗户租房、送茅台找零钱
+- 真正的高手不是解决问题
+- 这世界是懂人心者的世界
+- 情商比智商更重要
+
+### 推荐替换
+| 禁用表达 | 替换方案 |
+|---------|---------|
+| 真正的高手不是解决问题 | 真正的聪明是让该参与的人参与进来 |
+| 这世界是懂人心者的世界 | 最高级的情商是让关键的人离不开你 |
+
+## 使用方式
+
+直接调用工具：
+- @marketing_writer_full 一键生成完整文案
+- @marketing_writer_plan 只设计结构
+- @marketing_writer_write 只撰写内容
+- @marketing_writer_edit 优化现有文案
+- @marketing_writer_audit 质检评分
+"""
+}

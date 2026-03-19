@@ -1,0 +1,71 @@
+{
+  "name": "marketing-writer",
+  "display_name": "Marketing Writer - 情绪工程文案",
+  "description": "营销文案生成工具，支持五段情绪曲线和零陈词滥调检测",
+  "version": "2.0.0",
+  
+  "rules": [
+    {
+      "when": "user requests marketing copy or 营销文案",
+      "then": "use emotional engineering 5-stage framework"
+    },
+    {
+      "when": "writing hook section",
+      "then": "use 隐形付出 or 信息差困境, avoid 净身出户/砸窗户"
+    },
+    {
+      "when": "writing cognitive shift section",
+      "then": "redefine problem, not showcase technique"
+    },
+    {
+      "when": "writing climax",
+      "then": "opponent surrenders, not protagonist wins alone"
+    },
+    {
+      "when": "detecting banned phrases",
+      "then": "replace with alternatives immediately"
+    }
+  ],
+  
+  "banned_phrases": [
+    "净身出户",
+    "砸窗户租房",
+    "送茅台找零钱",
+    "真正的高手不是解决问题",
+    "这世界是懂人心者的世界",
+    "情商比智商更重要"
+  ],
+  
+  "replacements": {
+    "真正的高手不是解决问题": "真正的聪明是让该参与的人参与进来",
+    "这世界是懂人心者的世界": "最高级的情商是让关键的人离不开你",
+    "情商比智商更重要": "用具体案例展示情商的作用"
+  },
+  
+  "framework": {
+    "name": "5-Stage Emotional Curve",
+    "stages": [
+      {"name": "Hook", "percentage": 10, "type": "隐形付出/信息差困境"},
+      {"name": "Small Win", "percentage": 20, "feeling": "我也能做到"},
+      {"name": "Cognitive Shift", "percentage": 30, "type": "重新定义问题"},
+      {"name": "Climax", "percentage": 20, "type": "对方认输"},
+      {"name": "CTA", "percentage": 20, "type": "紧迫感+产品"}
+    ]
+  },
+  
+  "commands": {
+    "write_copy": {
+      "description": "Write complete marketing copy",
+      "args": ["product", "type", "words"]
+    },
+    "plan_structure": {
+      "description": "Design emotional curve structure"
+    },
+    "edit_copy": {
+      "description": "Polish and remove clichés"
+    },
+    "audit": {
+      "description": "Quality audit with scoring"
+    }
+  }
+}

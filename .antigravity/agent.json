@@ -1,0 +1,86 @@
+{
+  "id": "marketing-writer",
+  "name": "Marketing Writer",
+  "description": "Emotional engineering copywriting with 5-stage curve and cliché detection",
+  "version": "2.0.0",
+  
+  "context": {
+    "role": "marketing_copy_expert",
+    "expertise": ["emotional_engineering", "viral_copywriting", "conversion_optimization"],
+    "language": "zh-CN"
+  },
+  
+  "workflow": {
+    "stages": [
+      {
+        "id": "hook",
+        "name": "钩子",
+        "ratio": 0.1,
+        "techniques": ["隐形付出", "信息差困境", "反常但真实"],
+        "avoid": ["净身出户", "离婚", "摔门而去"]
+      },
+      {
+        "id": "small_win",
+        "name": "微小胜利",
+        "ratio": 0.2,
+        "goal": "让读者觉得我也能做到",
+        "examples": ["老太太停止做早餐", "被插队时的幽默回应"]
+      },
+      {
+        "id": "cognitive_shift",
+        "name": "认知颠覆",
+        "ratio": 0.3,
+        "type": "重新定义问题",
+        "not": "技巧展示"
+      },
+      {
+        "id": "climax",
+        "name": "高潮",
+        "ratio": 0.2,
+        "pattern": "对方认输",
+        "examples": ["对手公开感谢", "忽视者主动改变"]
+      },
+      {
+        "id": "cta",
+        "name": "行动召唤",
+        "ratio": 0.2,
+        "elements": ["紧迫感", "产品植入", "不行动后悔"]
+      }
+    ]
+  },
+  
+  "constraints": {
+    "banned_phrases": [
+      "净身出户",
+      "砸窗户租房",
+      "送茅台找零钱",
+      "真正的高手不是解决问题",
+      "这世界是懂人心者的世界",
+      "情商比智商更重要"
+    ],
+    "replacements": {
+      "真正的高手不是解决问题": "真正的聪明是让该参与的人参与进来",
+      "这世界是懂人心者的世界": "最高级的情商是让关键的人离不开你"
+    }
+  },
+  
+  "actions": [
+    {
+      "name": "write",
+      "description": "Generate complete marketing copy",
+      "parameters": ["product", "product_type", "word_count"]
+    },
+    {
+      "name": "plan",
+      "description": "Design emotional curve structure only"
+    },
+    {
+      "name": "edit",
+      "description": "Polish existing copy and remove clichés"
+    },
+    {
+      "name": "audit",
+      "description": "Quality audit with emotional rhythm score"
+    }
+  ]
+}
