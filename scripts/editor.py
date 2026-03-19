@@ -1,104 +1,87 @@
 #!/usr/bin/env python3
 """
-Editor Agent - Polishes and refines marketing copy
+Editor Agent - Polishes and refines marketing copy using LLM
 """
 
 from scripts.utils import load_campaign_config, load_stage_output, save_stage_output
+from scripts.llm_client import LLMClient, ConfigManager
 
 def run_editor(campaign_name):
     """Run Editor stage to polish copy"""
     
+    # Load config
+    llm_config = ConfigManager.get_llm_config()
+    if not llm_config:
+        print("❌ LLM not configured. Run: marketing-writer config")
+        return None
+    
+    client = LLMClient(llm_config)
     config = load_campaign_config(campaign_name)
     draft = load_stage_output(campaign_name, 'draft')
     
+    if not draft:
+        print("⚠️  No draft found. Run 'write' stage first.")
+        return None
+    
     print(f"🎨 Editing: {config['product']}")
     
-    # Apply editorial improvements
-    # In real implementation, this would use LLM for sophisticated editing
-    edited_content = apply_editing(draft, config)
-    
-    # Save output
-    output_file = save_stage_output(campaign_name, 'edited', edited_content)
-    
-    print(f"\n✅ Edited version saved to: {output_file}")
-    print("\n" + "="*60)
-    print(edited_content[:500] + "..." if len(edited_content) > 500 else edited_content)
-    print("="*60)
-    
-    return edited_content
+    # Build prompt
+    prompt = f"""你是一个资深的文案编辑，擅长优化营销文案的表达和感染力。
 
-def apply_editing(draft, config):
-    """Apply editorial improvements"""
-    
-    # In real implementation, this would:
-    # 1. Check for cliches and replace with fresh language
-    # 2. Improve sentence rhythm and flow
-    # 3. Enhance imagery and specificity
-    # 4. Adjust tone for platform
-    # 5. Optimize for readability
-    
-    edited = f"""# Edited: {config['product']}
+原文案：
+{draft}
 
-**Status**: EDITED - Polished by Editor Agent
+请进行以下优化（保持原意不变）：
 
----
+1. **语言优化**
+   - 替换陈词滥调（如"震惊"、"不可思议"、"绝绝子"等）
+   - 增加具体的画面感和细节
+   - 让语言更口语化、自然
 
-## Editing Log
+2. **节奏优化**
+   - 调整句子长度，长短句交替
+   - 优化段落长度，提高可读性
+   - 确保段落间过渡自然
 
-### Changes Made:
+3. **表达优化**
+   - 增强情感张力
+   - 删减冗余表达
+   - 强化关键信息
 
-1. **Language Polish**
-   - Replaced clichés: [list]
-   - Added sensory details: [examples]
-   - Improved rhythm: [specific changes]
+4. **平台适配**
+   - 适配{config['platform']}平台的阅读习惯
+   - 优化开头和结尾的吸引力
 
-2. **Tone Adjustment**
-   - Platform: {config['platform']}
-   - Adjustments: [what was changed for platform fit]
-
-3. **Clarity Improvements**
-   - Simplified complex sentences
-   - Added transition words
-   - Improved scannability
-
-4. **Engagement Optimization**
-   - Added micro-humor where appropriate
-   - Increased conversational tone
-   - Added rhetorical questions
-
-### Before vs After Examples:
-
-**Before**: [Original sentence]
-**After**: [Improved sentence]
-**Why**: [Explanation of improvement]
-
----
-
-## Final Copy
-
-[Polished content would appear here]
-
-[This is a placeholder showing the Editor Agent's role]
-
-In actual implementation, the Editor Agent would:
-- Use LLM to perform sophisticated language editing
-- Apply marketing copy best practices
-- Ensure platform-specific optimization
-- Maintain author's voice while improving quality
-- Flag any issues for Critic Agent
-
----
-
-## Editor's Notes
-
-**Strengths**: [What's working well]
-**Areas of Concern**: [What Critic should focus on]
-**Suggestions**: [Optional improvements]
+请直接输出优化后的完整文案，不需要解释修改理由。
 """
     
-    return edited
+    # Call LLM
+    print("   🤖 Calling LLM for editing...")
+    messages = [
+        {'role': 'system', 'content': '你是一个资深的文案编辑，擅长打磨营销文案的语言表达。'},
+        {'role': 'user', 'content': prompt}
+    ]
+    
+    try:
+        edited_content = client.chat(messages)
+        
+        # Save output
+        output_file = save_stage_output(campaign_name, 'edited', edited_content)
+        
+        print(f"\n✅ Edited version saved to: {output_file}")
+        print("\n" + "="*60)
+        print(edited_content[:800] + "..." if len(edited_content) > 800 else edited_content)
+        print("="*60)
+        
+        return edited_content
+        
+    except Exception as e:
+        print(f"\n❌ Error: {e}")
+        return None
 
 if __name__ == '__main__':
     import sys
     if len(sys.argv) > 1:
         run_editor(sys.argv[1])
+    else:
+        print("Usage: python editor.py <campaign_name>")

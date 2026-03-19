@@ -17,6 +17,7 @@ from scripts.writer import run_writer
 from scripts.editor import run_editor
 from scripts.critic import run_critic
 from scripts.utils import init_project, create_campaign, list_campaigns, export_copy
+from scripts.llm_client import ConfigManager
 
 def main():
     parser = argparse.ArgumentParser(
@@ -29,6 +30,9 @@ def main():
     # init
     init_parser = subparsers.add_parser('init', help='Initialize a new project')
     init_parser.add_argument('name', help='Project name')
+    
+    # config
+    config_parser = subparsers.add_parser('config', help='Configure LLM settings')
     
     # campaign
     campaign_parser = subparsers.add_parser('campaign', help='Campaign management')
@@ -80,6 +84,8 @@ def main():
     
     if args.command == 'init':
         init_project(args.name)
+    elif args.command == 'config':
+        ConfigManager.interactive_setup()
     elif args.command == 'campaign':
         if args.campaign_cmd == 'create':
             create_campaign(args.product, args.type, args.platform, args.words)
@@ -109,27 +115,42 @@ def run_full_pipeline(campaign_name):
     print("="*60)
     print("STAGE 1: Strategist (策略分析)")
     print("="*60)
-    run_strategist(campaign_name)
+    result = run_strategist(campaign_name)
+    if not result:
+        print("❌ Pipeline stopped at Strategist stage")
+        return
     
     print("\n" + "="*60)
     print("STAGE 2: Planner (结构设计)")
     print("="*60)
-    run_planner(campaign_name)
+    result = run_planner(campaign_name)
+    if not result:
+        print("❌ Pipeline stopped at Planner stage")
+        return
     
     print("\n" + "="*60)
     print("STAGE 3: Writer (内容创作)")
     print("="*60)
-    run_writer(campaign_name)
+    result = run_writer(campaign_name)
+    if not result:
+        print("❌ Pipeline stopped at Writer stage")
+        return
     
     print("\n" + "="*60)
     print("STAGE 4: Editor (润色优化)")
     print("="*60)
-    run_editor(campaign_name)
+    result = run_editor(campaign_name)
+    if not result:
+        print("❌ Pipeline stopped at Editor stage")
+        return
     
     print("\n" + "="*60)
     print("STAGE 5: Critic (审核质检)")
     print("="*60)
-    run_critic(campaign_name, auto_fix=True)
+    result = run_critic(campaign_name, auto_fix=False)
+    if not result:
+        print("❌ Pipeline stopped at Critic stage")
+        return
     
     print("\n" + "="*60)
     print("✅ Pipeline complete!")

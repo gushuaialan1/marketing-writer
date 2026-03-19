@@ -1,225 +1,180 @@
 #!/usr/bin/env python3
 """
-Critic Agent - Quality audit and compliance check
+Critic Agent - Quality audit and compliance check using LLM
 """
 
+import json
 from scripts.utils import load_campaign_config, load_stage_output, save_stage_output
+from scripts.llm_client import LLMClient, ConfigManager
 
 def run_critic(campaign_name, auto_fix=False):
     """Run Critic stage to audit copy quality"""
     
+    # Load config
+    llm_config = ConfigManager.get_llm_config()
+    if not llm_config:
+        print("❌ LLM not configured. Run: marketing-writer config")
+        return None
+    
+    client = LLMClient(llm_config)
     config = load_campaign_config(campaign_name)
     edited = load_stage_output(campaign_name, 'edited')
     
+    if not edited:
+        print("⚠️  No edited content found. Run 'edit' stage first.")
+        return None
+    
     print(f"🔍 Auditing: {config['product']}")
     
-    # Run 8-dimension audit
-    audit_result = run_audit(edited, config)
-    
-    # Save report
-    report_content = generate_audit_report(audit_result)
-    output_file = save_stage_output(campaign_name, 'audit', report_content)
-    
-    print(f"\n✅ Audit report saved to: {output_file}")
-    
-    # Display summary
-    display_audit_summary(audit_result)
-    
-    if auto_fix and audit_result['passed']:
-        print("\n✅ All checks passed! Ready to export.")
-    elif auto_fix:
-        print("\n⚠️  Issues found. Review audit report for details.")
-    
-    return audit_result
+    # Build prompt
+    prompt = f"""你是一个严格的营销文案质检员。请对以下文案进行8维度质量审核。
 
-def run_audit(content, config):
-    """Run 8-dimension quality audit"""
+文案内容：
+{edited}
+
+目标平台：{config['platform']}
+
+请从以下8个维度进行评分（1-10分），并给出具体建议：
+
+1. **钩子强度** - 开头是否能在3秒内抓住注意力？
+2. **痛点精准度** - 目标受众是否会产生强烈共鸣？
+3. **卖点清晰度** - 核心卖点是否明确、突出？
+4. **信任建立** - 是否有足够的背书、证据或可信度？
+5. **CTA明确度** - 行动号召是否清晰、有吸引力？
+6. **合规安全性** - 是否有夸大、虚假宣传或违规表述？
+7. **节奏流畅度** - 阅读体验是否顺畅，段落是否合理？
+8. **情感曲线** - 全文是否有起伏变化，不是平铺直叙？
+
+请以JSON格式输出：
+{{
+  "overall_score": 8.2,
+  "passed": true,
+  "dimensions": [
+    {{"name": "钩子强度", "score": 8, "passed": true, "comment": "..."}},
+    ...
+  ],
+  "issues": ["问题1", "问题2"],
+  "suggestions": ["建议1", "建议2"],
+  "revision_needed": false
+}}
+"""
     
-    # In real implementation, this would use:
-    # 1. Rule-based checks (compliance, structure)
-    # 2. LLM-based evaluation (hook strength, emotional impact)
-    
-    dimensions = [
-        {
-            'name': 'Hook Strength',
-            'description': 'Does it grab attention in 3 seconds?',
-            'checks': [
-                'Opening creates curiosity or emotion',
-                'First sentence is under 15 words',
-                'No generic statements or clichés'
-            ]
-        },
-        {
-            'name': 'Pain Point Precision',
-            'description': 'Will the target audience resonate?',
-            'checks': [
-                'Problem is specific, not vague',
-                'Uses language the audience uses',
-                'Shows deep understanding of their situation'
-            ]
-        },
-        {
-            'name': 'Selling Point Clarity',
-            'description': 'Is the core benefit obvious?',
-            'checks': [
-                'Main benefit appears within first 1/3',
-                'Features are translated to benefits',
-                'Differentiation is clear'
-            ]
-        },
-        {
-            'name': 'Trust Building',
-            'description': 'Are there credentials/evidence?',
-            'checks': [
-                'Specific proof points provided',
-                'Author/creator credibility established',
-                'Social proof included'
-            ]
-        },
-        {
-            'name': 'CTA Clarity',
-            'description': 'Is the call-to-action clear?',
-            'checks': [
-                'Single, clear action requested',
-                'CTA appears at least once',
-                'No competing CTAs'
-            ]
-        },
-        {
-            'name': 'Compliance Safety',
-            'description': 'Any exaggeration/violations?',
-            'checks': [
-                'No unsubstantiated claims',
-                'No prohibited language',
-                'Refund/policy info if applicable'
-            ]
-        },
-        {
-            'name': 'Rhythm Flow',
-            'description': 'Is the reading experience smooth?',
-            'checks': [
-                'Sentence length varies',
-                'Paragraphs are scannable',
-                'Transitions are smooth'
-            ]
-        },
-        {
-            'name': 'Emotional Arc',
-            'description': 'Is there ups and downs?',
-            'checks': [
-                'Emotional journey from problem to solution',
-                'Moments of tension and relief',
-                'Ends on positive note'
-            ]
-        }
+    # Call LLM
+    print("   🤖 Calling LLM for audit...")
+    messages = [
+        {'role': 'system', 'content': '你是一个严格的营销文案质检员，客观评估文案质量。'},
+        {'role': 'user', 'content': prompt}
     ]
     
-    # Simulate audit results (in real implementation, actual analysis)
-    results = {
-        'dimensions': [],
-        'passed': True,
-        'score': 0,
-        'issues': [],
-        'suggestions': []
-    }
-    
-    for dim in dimensions:
-        # Simulate scoring (would be actual analysis)
-        score = 8  # Placeholder
-        passed = score >= 7
+    try:
+        audit_response = client.chat(messages)
         
-        dim_result = {
-            'name': dim['name'],
-            'score': score,
-            'passed': passed,
-            'description': dim['description'],
-            'checks': dim['checks']
-        }
+        # Try to parse JSON
+        try:
+            # Find JSON in response
+            json_start = audit_response.find('{')
+            json_end = audit_response.rfind('}')
+            if json_start != -1 and json_end != -1:
+                audit_json = json.loads(audit_response[json_start:json_end+1])
+            else:
+                audit_json = json.loads(audit_response)
+        except json.JSONDecodeError:
+            # If not valid JSON, treat as text
+            audit_json = {
+                'overall_score': 0,
+                'passed': False,
+                'dimensions': [],
+                'issues': ['Failed to parse audit response'],
+                'suggestions': [],
+                'raw_response': audit_response
+            }
         
-        results['dimensions'].append(dim_result)
+        # Generate report
+        report_content = generate_audit_report(audit_json, edited)
+        output_file = save_stage_output(campaign_name, 'audit', report_content)
         
-        if not passed:
-            results['passed'] = False
-            results['issues'].append(f"{dim['name']}: Below threshold")
-    
-    results['score'] = sum(d['score'] for d in results['dimensions']) / len(results['dimensions'])
-    
-    return results
+        print(f"\n✅ Audit report saved to: {output_file}")
+        
+        # Display summary
+        display_audit_summary(audit_json)
+        
+        if auto_fix and not audit_json.get('passed', False):
+            print("\n🔄 Auto-fix not yet implemented. Please review issues manually.")
+        
+        return audit_json
+        
+    except Exception as e:
+        print(f"\n❌ Error: {e}")
+        return None
 
-def generate_audit_report(audit_result):
-    """Generate audit report"""
+def generate_audit_report(audit_json, content):
+    """Generate human-readable audit report"""
     
-    report = f"""# Audit Report
+    report = f"""# 营销文案审核报告
 
-## Overall Score: {audit_result['score']:.1f}/10
+## 总体评分: {audit_json.get('overall_score', 0)}/10
 
-**Status**: {'✅ PASSED' if audit_result['passed'] else '⚠️ NEEDS REVIEW'}
+**状态**: {'✅ 通过' if audit_json.get('passed') else '⚠️ 需修改'}
 
 ---
 
-## Dimension Breakdown
+## 维度评分
 
 """
     
-    for dim in audit_result['dimensions']:
-        status = '✅' if dim['passed'] else '❌'
-        report += f"""### {status} {dim['name']}: {dim['score']}/10
+    for dim in audit_json.get('dimensions', []):
+        status = '✅' if dim.get('passed') else '❌'
+        report += f"""### {status} {dim.get('name', 'Unknown')}: {dim.get('score', 0)}/10
 
-**Description**: {dim['description']}
+{dim.get('comment', '无评论')}
 
-**Checklist**:
-"""
-        for check in dim['checks']:
-            report += f"- [ ] {check}\n"
-        report += "\n---\n\n"
-    
-    if audit_result['issues']:
-        report += """## Issues Found
+---
 
 """
-        for issue in audit_result['issues']:
-            report += f"- {issue}\n"
     
-    if audit_result['suggestions']:
+    if audit_json.get('issues'):
+        report += """## 发现的问题
+
+"""
+        for i, issue in enumerate(audit_json['issues'], 1):
+            report += f"{i}. {issue}\n"
+    
+    if audit_json.get('suggestions'):
         report += """
-## Suggestions
+
+## 改进建议
 
 """
-        for suggestion in audit_result['suggestions']:
-            report += f"- {suggestion}\n"
+        for i, suggestion in enumerate(audit_json['suggestions'], 1):
+            report += f"{i}. {suggestion}\n"
     
     report += """
-## Revision Recommendations
-
-**Priority Fixes**:
-1. [High priority fix]
-2. [Medium priority fix]
-3. [Low priority fix]
-
-**Optional Improvements**:
-- [Enhancement suggestion]
-- [Alternative approach]
 
 ---
 
-*Audit completed by Critic Agent*
+*审核由 Critic Agent 完成*
 """
     
     return report
 
-def display_audit_summary(audit_result):
+def display_audit_summary(audit_json):
     """Display audit summary"""
     
     print("\n" + "="*60)
-    print("AUDIT SUMMARY")
+    print("审核汇总")
     print("="*60)
-    print(f"\nOverall Score: {audit_result['score']:.1f}/10")
-    print(f"Status: {'✅ PASSED' if audit_result['passed'] else '⚠️ NEEDS REVIEW'}")
-    print("\nDimension Scores:")
+    print(f"\n总体评分: {audit_json.get('overall_score', 0)}/10")
+    print(f"状态: {'✅ 通过' if audit_json.get('passed') else '⚠️ 需修改'}")
+    print("\n维度评分:")
     
-    for dim in audit_result['dimensions']:
-        status = '✅' if dim['passed'] else '❌'
-        print(f"  {status} {dim['name']}: {dim['score']}/10")
+    for dim in audit_json.get('dimensions', []):
+        status = '✅' if dim.get('passed') else '❌'
+        print(f"  {status} {dim.get('name', 'Unknown')}: {dim.get('score', 0)}/10")
+    
+    if audit_json.get('issues'):
+        print("\n主要问题:")
+        for issue in audit_json['issues'][:3]:  # Show top 3
+            print(f"  - {issue}")
     
     print("="*60)
 
@@ -228,3 +183,5 @@ if __name__ == '__main__':
     if len(sys.argv) > 1:
         auto_fix = '--fix' in sys.argv
         run_critic(sys.argv[1], auto_fix)
+    else:
+        print("Usage: python critic.py <campaign_name> [--fix]")
