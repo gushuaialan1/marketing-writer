@@ -1,85 +1,118 @@
 ---
 name: marketing-writer
-description: [TODO: Complete and informative explanation of what the skill does and when to use it. Include WHEN to use this skill - specific scenarios, file types, or tasks that trigger it.]
+description: "Multi-agent marketing copywriting assistant - creates persuasive marketing content through a 5-stage pipeline (Strategist → Planner → Writer → Editor → Critic). Inspired by inkos novel-writing architecture, adapted for marketing scenarios. Use when creating marketing copy for products, books, services, or campaigns."
 ---
 
 # Marketing Writer
 
-## Overview
+A multi-agent marketing copywriting system that produces persuasive, conversion-optimized marketing content through a structured pipeline.
 
-[TODO: 1-2 sentences explaining what this skill enables]
+## Architecture
 
-## Structuring This Skill
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│  Strategist │ → │   Planner   │ → │   Writer    │ → │   Editor    │ → │   Critic    │
+│  (策略师)    │    │  (架构师)    │    │  (撰稿人)    │    │  (润色师)    │    │  (质检员)    │
+└─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
+     分析目标              设计结构            撰写内容            优化表达            合规检查
+   提取核心卖点         确定钩子+框架       分段产出文案        打磨语言风格        检查违规/效果
+```
 
-[TODO: Choose the structure that best fits this skill's purpose. Common patterns:
+## Quick Start
 
-**1. Workflow-Based** (best for sequential processes)
-- Works well when there are clear step-by-step procedures
-- Example: DOCX skill with "Workflow Decision Tree" → "Reading" → "Creating" → "Editing"
-- Structure: ## Overview → ## Workflow Decision Tree → ## Step 1 → ## Step 2...
+```bash
+# Initialize a project
+marketing-writer init my-campaign
 
-**2. Task-Based** (best for tool collections)
-- Works well when the skill offers different operations/capabilities
-- Example: PDF skill with "Quick Start" → "Merge PDFs" → "Split PDFs" → "Extract Text"
-- Structure: ## Overview → ## Quick Start → ## Task Category 1 → ## Task Category 2...
+# Create a campaign
+marketing-writer campaign create \
+  --product "《深度工作》书籍" \
+  --type book \
+  --platform wechat \
+  --words 1500
 
-**3. Reference/Guidelines** (best for standards or specifications)
-- Works well for brand guidelines, coding standards, or requirements
-- Example: Brand styling with "Brand Guidelines" → "Colors" → "Typography" → "Features"
-- Structure: ## Overview → ## Guidelines → ## Specifications → ## Usage...
+# Run full pipeline
+marketing-writer run --campaign my-campaign
+```
 
-**4. Capabilities-Based** (best for integrated systems)
-- Works well when the skill provides multiple interrelated features
-- Example: Product Management with "Core Capabilities" → numbered capability list
-- Structure: ## Overview → ## Core Capabilities → ### 1. Feature → ### 2. Feature...
+## Workflow
 
-Patterns can be mixed and matched as needed. Most skills combine patterns (e.g., start with task-based, add workflow for complex operations).
+### Stage 1: Strategist (策略分析)
 
-Delete this entire "Structuring This Skill" section when done - it's just guidance.]
+Analyzes product information to extract:
+- Core selling points
+- Target audience pain points
+- Emotional anchor
+- Differentiation positioning
 
-## [TODO: Replace with the first main section based on chosen structure]
+Input: Product description, reviews, competitive analysis
+Output: `strategy.md` - Marketing strategy document
 
-[TODO: Add content here. See examples in existing skills:
-- Code samples for technical skills
-- Decision trees for complex workflows
-- Concrete examples with realistic user requests
-- References to scripts/templates/references as needed]
+### Stage 2: Planner (结构设计)
 
-## Resources
+Designs copy structure based on strategy:
+- Hook candidates (3-5 options)
+- Content framework (AIDA/PAS/Story/Listicle)
+- Section breakdown with word counts
 
-This skill includes example resource directories that demonstrate how to organize different types of bundled resources:
+Output: `structure.md` - Copy blueprint
 
-### scripts/
-Executable code (Python/Bash/etc.) that can be run directly to perform specific operations.
+### Stage 3: Writer (内容创作)
 
-**Examples from other skills:**
-- PDF skill: `fill_fillable_fields.py`, `extract_form_field_info.py` - utilities for PDF manipulation
-- DOCX skill: `document.py`, `utilities.py` - Python modules for document processing
+Generates content section by section:
+- Draft phase: Creative writing
+- Settlement phase: Update context for consistency
 
-**Appropriate for:** Python scripts, shell scripts, or any executable code that performs automation, data processing, or specific operations.
+Output: Raw copy in `drafts/`
 
-**Note:** Scripts may be executed without loading into context, but can still be read by Claude for patching or environment adjustments.
+### Stage 4: Editor (润色优化)
 
-### references/
-Documentation and reference material intended to be loaded into context to inform Claude's process and thinking.
+Polishes the copy for:
+- Conversational tone
+- Vivid imagery
+- Rhythm and pacing
+- Style consistency
 
-**Examples from other skills:**
-- Product management: `communication.md`, `context_building.md` - detailed workflow guides
-- BigQuery: API reference documentation and query examples
-- Finance: Schema documentation, company policies
+Output: Polished copy
 
-**Appropriate for:** In-depth documentation, API references, database schemas, comprehensive guides, or any detailed information that Claude should reference while working.
+### Stage 5: Critic (审核质检)
 
-### assets/
-Files not intended to be loaded into context, but rather used within the output Claude produces.
+8-dimension quality check:
+1. Hook strength - Does it grab attention in 3 seconds?
+2. Pain point precision - Will the target audience resonate?
+3. Selling point clarity - Is the core benefit obvious?
+4. Trust building - Are there credentials/evidence?
+5. CTA clarity - Is the call-to-action clear?
+6. Compliance safety - Any exaggeration/violations?
+7. Rhythm flow - Is the reading experience smooth?
+8. Emotional arc - Is there ups and downs?
 
-**Examples from other skills:**
-- Brand styling: PowerPoint template files (.pptx), logo files
-- Frontend builder: HTML/React boilerplate project directories
-- Typography: Font files (.ttf, .woff2)
+Output: Audit report with scores and revision suggestions
 
-**Appropriate for:** Templates, boilerplate code, document templates, images, icons, fonts, or any files meant to be copied or used in the final output.
+## Commands
 
----
+| Command | Description |
+|---------|-------------|
+| `init <name>` | Initialize a new project |
+| `campaign create` | Create a new marketing campaign |
+| `campaign list` | List all campaigns |
+| `analyze` | Run Strategist stage |
+| `plan` | Run Planner stage |
+| `write` | Run Writer stage |
+| `edit` | Run Editor stage |
+| `audit` | Run Critic stage |
+| `run` | Run full pipeline |
+| `export` | Export final copy |
 
-**Any unneeded directories can be deleted.** Not every skill requires all three types of resources.
+## References
+
+- [Marketing Frameworks](references/marketing_frameworks.md) - AIDA, PAS, Story, Listicle patterns
+- [Hook Patterns](references/hook_patterns.md) - Hook templates and examples
+- [Compliance Rules](references/compliance_rules.md) - Marketing compliance guidelines
+
+## Templates
+
+Located in `assets/templates/`:
+- `story_short.md` - Story-driven soft article
+- `listicle.md` - List-based content
+- `comparison.md` - Comparison-based content
