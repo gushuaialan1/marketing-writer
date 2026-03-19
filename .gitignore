@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Configuration files with sensitive data
+.marketing-writer-config.json
+config.json
+*.config.json
+
+# Test projects and campaigns
+test-project/
+test-campaigns/
+campaigns/*/output/
+campaigns/*/stages/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+/tmp/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Reference materials (user provided)
+故事参考.txt
+故事素材分析报告.md
+情绪工程文案示例.md
+
+# Cursor skill (optional, can be included)
+# .cursor/

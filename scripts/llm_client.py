@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
 """
-LLM Client - Unified interface for different LLM providers
+LLM Client - Unified interface with dual mode support
+
+Modes:
+1. Standalone: Direct API calls (requires key)
+2. Skill Mode: Returns prompts for host AI to execute (no key needed)
 """
 
 import os
 import json
 import requests
-from typing import Dict, List, Optional, Generator
-from dataclasses import dataclass
+from typing import Dict, List, Optional, Union, Generator
+from dataclasses import dataclass, asdict
 
 @dataclass
 class LLMConfig:
-    provider: str  # 'openai', 'anthropic', 'kimi', 'custom'
-    api_key: str
-    base_url: str
-    model: str
+    provider: str = 'openai'
+    api_key: str = ''
+    base_url: str = 'https://api.openai.com/v1'
+    model: str = 'gpt-4'
     temperature: float = 0.7
     max_tokens: int = 4096
+    skill_mode: bool = False  # New: skill mode toggle
     
     @classmethod
     def from_dict(cls, data: Dict) -> 'LLMConfig':
@@ -26,33 +31,94 @@ class LLMConfig:
             base_url=data.get('base_url', ''),
             model=data.get('model', 'gpt-4'),
             temperature=data.get('temperature', 0.7),
-            max_tokens=data.get('max_tokens', 4096)
+            max_tokens=data.get('max_tokens', 4096),
+            skill_mode=data.get('skill_mode', False)
         )
     
     def to_dict(self) -> Dict:
+        return asdict(self)
+
+class SkillModeResponse:
+    """Response wrapper for skill mode"""
+    def __init__(self, prompt: str, system_prompt: str, metadata: Dict):
+        self.prompt = prompt
+        self.system_prompt = system_prompt
+        self.metadata = metadata
+        self.is_skill_mode = True
+    
+    def to_dict(self) -> Dict:
         return {
-            'provider': self.provider,
-            'api_key': self.api_key,
-            'base_url': self.base_url,
-            'model': self.model,
-            'temperature': self.temperature,
-            'max_tokens': self.max_tokens
+            'mode': 'skill',
+            'system_prompt': self.system_prompt,
+            'prompt': self.prompt,
+            'metadata': self.metadata
         }
+    
+    def __str__(self) -> str:
+        """Return formatted prompt for display"""
+        return f"""# Skill Mode - Prompt Ready
+
+## System Prompt
+{self.system_prompt}
+
+## User Prompt
+{self.prompt}
+
+## Metadata
+- Stage: {self.metadata.get('stage', 'unknown')}
+- Product: {self.metadata.get('product', 'unknown')}
+- Instructions: Copy the User Prompt above and execute with your LLM.
+"""
 
 class LLMClient:
-    """Unified LLM client supporting multiple providers"""
+    """Unified LLM client supporting standalone and skill modes"""
     
     def __init__(self, config: LLMConfig):
         self.config = config
         self.session = requests.Session()
         
-    def chat(self, messages: List[Dict[str, str]], stream: bool = False) -> str:
-        """Send chat completion request"""
-        if self.config.provider == 'anthropic':
-            return self._chat_anthropic(messages)
+    def chat(self, messages: List[Dict[str, str]], 
+             stream: bool = False,
+             skill_metadata: Optional[Dict] = None) -> Union[str, SkillModeResponse]:
+        """
+        Send chat completion request or return prompt for skill mode
+        
+        Args:
+            messages: List of message dicts with 'role' and 'content'
+            stream: Whether to stream response
+            skill_metadata: Additional metadata for skill mode
+            
+        Returns:
+            str: LLM response in standalone mode
+            SkillModeResponse: Prompt wrapper in skill mode
+        """
+        if self.config.skill_mode:
+            # Skill mode: return prompt for host AI
+            return self._prepare_skill_prompt(messages, skill_metadata)
         else:
-            # OpenAI-compatible API (includes Kimi)
-            return self._chat_openai(messages, stream)
+            # Standalone mode: call API directly
+            if self.config.provider == 'anthropic':
+                return self._chat_anthropic(messages)
+            else:
+                return self._chat_openai(messages, stream)
+    
+    def _prepare_skill_prompt(self, messages: List[Dict[str, str]], 
+                              metadata: Optional[Dict]) -> SkillModeResponse:
+        """Prepare prompt for skill mode"""
+        system_prompt = ""
+        user_prompt = ""
+        
+        for msg in messages:
+            if msg['role'] == 'system':
+                system_prompt = msg['content']
+            elif msg['role'] == 'user':
+                user_prompt = msg['content']
+        
+        return SkillModeResponse(
+            prompt=user_prompt,
+            system_prompt=system_prompt,
+            metadata=metadata or {}
+        )
     
     def _chat_openai(self, messages: List[Dict[str, str]], stream: bool = False) -> str:
         """OpenAI-compatible API call"""
@@ -171,9 +237,40 @@ class ConfigManager:
         config = cls.load_global()
         
         if 'llm' not in config:
+            # Check if running in skill mode (Cursor or other AI IDE)
+            if cls._detect_skill_mode():
+                return LLMConfig(skill_mode=True)
             return None
         
         return LLMConfig.from_dict(config['llm'])
+    
+    @classmethod
+    def _detect_skill_mode(cls) -> bool:
+        """Detect if running in an AI IDE skill context"""
+        # Check environment variables that indicate AI IDE context
+        ai_ide_markers = [
+            'CURSOR_SKILL_MODE',
+            'WINDSURF_SKILL_MODE', 
+            'COPILOT_SKILL_MODE',
+            'AIDER_SKILL_MODE'
+        ]
+        
+        for marker in ai_ide_markers:
+            if os.environ.get(marker) == 'true':
+                return True
+        
+        # Check if running in Cursor (via process detection or specific files)
+        cursor_indicators = [
+            '.cursor',
+            '.cursorrules'
+        ]
+        
+        cwd = os.getcwd()
+        for indicator in cursor_indicators:
+            if os.path.exists(os.path.join(cwd, indicator)):
+                return True
+        
+        return False
     
     @classmethod
     def interactive_setup(cls):
@@ -181,6 +278,29 @@ class ConfigManager:
         print("🔧 Marketing Writer Configuration")
         print("=" * 50)
         
+        # Check for skill mode
+        if cls._detect_skill_mode():
+            print("\n✅ Detected AI IDE environment (Skill Mode)")
+            print("   No API key needed - prompts will be sent to your IDE's AI")
+            
+            llm_config = LLMConfig(skill_mode=True)
+            cls.set_llm_config(llm_config)
+            return
+        
+        print("\nSelect mode:")
+        print("1. Standalone Mode (direct API calls)")
+        print("2. Skill Mode (for AI IDEs like Cursor)")
+        
+        mode_choice = input("\nChoice (1-2) [1]: ").strip() or "1"
+        
+        if mode_choice == "2":
+            llm_config = LLMConfig(skill_mode=True)
+            cls.set_llm_config(llm_config)
+            print("\n✅ Skill Mode configured!")
+            print("   Marketing Writer will generate prompts for your AI IDE to execute.")
+            return
+        
+        # Standalone mode setup
         print("\nSelect LLM provider:")
         print("1. OpenAI")
         print("2. Anthropic (Claude)")
@@ -211,103 +331,27 @@ class ConfigManager:
             provider=provider,
             api_key=api_key,
             base_url=base_url,
-            model=model
+            model=model,
+            skill_mode=False
         )
         
         cls.set_llm_config(llm_config)
-        print(f"\n✅ Configuration saved!")
+        print(f"\n✅ Standalone Mode configured!")
         print(f"   Provider: {provider}")
         print(f"   Model: {model}")
 
 # Default prompts for each agent
 AGENT_PROMPTS = {
-    'strategist': """你是一个专业的营销策略分析师。你的任务是通过分析产品信息，提取核心卖点并制定营销策略。
-
-请分析以下产品，并提供：
-1. 核心卖点（3-5个）
-2. 目标受众画像
-3. 核心情感锚点
-4. 差异化定位
-5. 关键信息点
-
-输出格式为结构化的JSON或Markdown。
-
-产品信息：
-{product_info}
-""",
-    
-    'planner': """你是一个营销文案结构设计师。你的任务是根据营销策略，设计文案的结构框架。
-
-营销策略：
-{strategy}
-
-请设计：
-1. 钩子方案（3个候选）
-2. 整体结构（基于选定框架）
-3. 每个段落的内容要点
-4. 字数分配建议
-
-框架类型：{framework}
-""",
-    
-    'writer': """你是一个专业的营销文案撰稿人。你的任务是根据结构设计，撰写高质量的营销文案。
-
-结构设计：
-{structure}
-
-请撰写文案，要求：
-1. 语言口语化、有画面感
-2. 情感真挚，不空洞
-3. 卖点自然融入，不硬推
-4. 钩子吸引人，CTA明确
-5. 总字数控制在 {word_count} 字左右
-
-请分段输出，每段标注段落类型（钩子/痛点/解决方案/产品/CTA）。
-""",
-    
-    'editor': """你是一个资深的文案编辑。你的任务是优化营销文案，使其更具感染力。
-
-原文案：
-{draft}
-
-请进行以下优化：
-1. 替换陈词滥调，使用新鲜表达
-2. 增强画面感和具体细节
-3. 优化句子节奏，长短句交替
-4. 调整语气，更贴近目标受众
-5. 确保流畅度和可读性
-
-请输出优化后的完整文案，并列出主要修改点。
-""",
-    
-    'critic': """你是一个严格的营销文案审核员。请对以下文案进行8维度质量审核：
-
-文案：
-{content}
-
-请从以下8个维度进行评分（1-10分），并给出具体建议：
-
-1. 钩子强度 - 是否能在3秒内抓住注意力？
-2. 痛点精准度 - 目标受众是否会产生共鸣？
-3. 卖点清晰度 - 核心卖点是否明确？
-4. 信任建立 - 是否有足够的背书和证据？
-5. CTA明确度 - 行动号召是否清晰？
-6. 合规安全性 - 是否有夸大或违规表述？
-7. 节奏流畅度 - 阅读体验是否顺畅？
-8. 情感曲线 - 是否有起伏变化？
-
-输出JSON格式：
-{{
-  "overall_score": 8.2,
-  "passed": true/false,
-  "dimensions": [
-    {{"name": "钩子强度", "score": 8, "passed": true, "comment": "..."}}
-  ],
-  "issues": ["..."],
-  "suggestions": ["..."]
-}}
-"""
+    'strategist': """你是一个专业的营销策略分析师...""",
+    'planner': """你是一个营销文案结构设计师...""",
+    'writer': """你是一个专业的营销文案撰稿人...""",
+    'editor': """你是一个资深的文案编辑...""",
+    'critic': """你是一个严格的营销文案审核员..."""
 }
+
+def is_skill_mode_response(response) -> bool:
+    """Check if response is a SkillModeResponse"""
+    return isinstance(response, SkillModeResponse)
 
 if __name__ == '__main__':
     # Test configuration
