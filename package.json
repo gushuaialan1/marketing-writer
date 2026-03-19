@@ -1,0 +1,57 @@
+{
+  "name": "@actalk/marketing-writer",
+  "version": "0.1.0",
+  "description": "Multi-agent marketing copywriting CLI tool - 5-stage pipeline for persuasive content",
+  "type": "module",
+  "bin": {
+    "marketing-writer": "scripts/cli.py",
+    "mwriter": "scripts/cli.py"
+  },
+  "files": [
+    "SKILL.md",
+    "scripts/",
+    "references/",
+    "assets/",
+    "requirements.txt"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gushuaialan1/marketing-writer.git"
+  },
+  "keywords": [
+    "marketing",
+    "copywriting",
+    "ai",
+    "llm",
+    "content-creation",
+    "openclaw",
+    "skill"
+  ],
+  "openclaw": {
+    "emoji": "✍️",
+    "requires": {
+      "bins": ["python3", "pip3"],
+      "env": ["OPENAI_API_KEY", "KIMI_API_KEY"]
+    },
+    "primaryEnv": "",
+    "homepage": "https://github.com/gushuaialan1/marketing-writer",
+    "install": [
+      {
+        "id": "pip",
+        "kind": "pip",
+        "package": "-r requirements.txt",
+        "label": "Install Python dependencies"
+      },
+      {
+        "id": "chmod",
+        "kind": "shell",
+        "command": "chmod +x scripts/*.py",
+        "label": "Make scripts executable"
+      }
+    ]
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
