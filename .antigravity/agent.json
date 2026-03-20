@@ -2,7 +2,7 @@
   "id": "marketing-writer",
   "name": "Marketing Writer",
   "description": "Emotional engineering copywriting with 5-Agent pipeline (Strategist→Planner→Writer→Editor→Critic) and cliché detection",
-  "version": "2.2.0",
+  "version": "3.0.0",
   
   "execution": {
     "mode": "sequential_pipeline",

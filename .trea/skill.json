@@ -2,7 +2,7 @@
   "name": "marketing-writer",
   "display_name": "Marketing Writer - 情绪工程文案生成器",
   "description": "基于情绪工程学的营销文案生成工具，通过5个AI Agent协作（Strategist策略分析→Planner结构设计→Writer内容创作→Editor润色优化→Critic审核质检），生成高转化率文案",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "author": "Kimi Claw",
   
   "pipeline": {
