@@ -2,7 +2,7 @@
   "name": "marketing-writer",
   "display_name": "Marketing Writer",
   "description": "Emotional engineering-based marketing copy generator with 5-Agent pipeline (Strategist→Planner→Writer→Editor→Critic)",
-  "version": "2.2.0",
+  "version": "3.0.0",
   
   "pipeline": {
     "name": "5-Agent Marketing Copy Pipeline",

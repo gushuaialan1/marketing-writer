@@ -2,7 +2,7 @@
   "name": "marketing-writer",
   "display_name": "Marketing Writer - 情绪工程文案",
   "description": "基于情绪工程学的营销文案生成工具，通过5个AI Agent协作（Strategist→Planner→Writer→Editor→Critic），生成高转化率文案",
-  "version": "2.2.0",
+  "version": "3.0.0",
   
   "workflow": {
     "name": "5-Agent Pipeline",
