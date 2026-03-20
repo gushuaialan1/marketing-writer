@@ -2,45 +2,54 @@
   "name": "marketing-writer",
   "display_name": "Marketing Writer - 情绪工程文案",
   "description": "基于情绪工程学的营销文案生成工具，通过5个AI Agent协作（Strategist→Planner→Writer→Editor→Critic），生成高转化率文案",
-  "version": "2.1.0",
+  "version": "2.2.0",
   
-  "agents": [
-    {
-      "id": "strategist",
-      "name": "Strategist - 策略分析",
-      "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
-      "trigger": "user wants to analyze product or create campaign strategy"
-    },
-    {
-      "id": "planner",
-      "name": "Planner - 结构设计",
-      "description": "设计五段情绪曲线结构：钩子→微小胜利→认知颠覆→对方认输→CTA",
-      "trigger": "user wants to design copy structure or emotional curve"
-    },
-    {
-      "id": "writer",
-      "name": "Writer - 内容创作",
-      "description": "根据结构设计和策略分析撰写文案初稿",
-      "trigger": "user wants to write marketing copy content"
-    },
-    {
-      "id": "editor",
-      "name": "Editor - 润色优化",
-      "description": "优化文案，检查并替换陈词滥调，优化情绪节奏",
-      "trigger": "user wants to polish copy or remove clichés"
-    },
-    {
-      "id": "critic",
-      "name": "Critic - 审核质检",
-      "description": "10维度质检（8传统+2情绪工程），输出评分和改进建议",
-      "trigger": "user wants to audit copy quality"
-    }
-  ],
+  "workflow": {
+    "name": "5-Agent Pipeline",
+    "description": "必须按顺序执行的5个Agent流程",
+    "steps": [
+      {
+        "order": 1,
+        "agent": "strategist",
+        "name": "Strategist - 策略分析",
+        "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
+        "output": "结构化策略文档（5个部分）"
+      },
+      {
+        "order": 2,
+        "agent": "planner",
+        "name": "Planner - 结构设计",
+        "description": "设计五段情绪曲线结构：钩子→微小胜利→认知颠覆→对方认输→CTA",
+        "output": "详细结构设计（含字数分配）"
+      },
+      {
+        "order": 3,
+        "agent": "writer",
+        "name": "Writer - 内容创作",
+        "description": "根据结构撰写文案初稿",
+        "output": "完整文案初稿"
+      },
+      {
+        "order": 4,
+        "agent": "editor",
+        "name": "Editor - 润色优化",
+        "description": "优化文案，检查并替换陈词滥调",
+        "output": "优化后文案+编辑报告"
+      },
+      {
+        "order": 5,
+        "agent": "critic",
+        "name": "Critic - 审核质检",
+        "description": "10维度质检（8传统+2情绪工程），输出评分",
+        "output": "质检报告（10维度评分）"
+      }
+    ]
+  },
   
   "rules": [
     {
       "when": "user requests marketing copy or 营销文案",
-      "then": "use 5-Agent pipeline: Strategist→Planner→Writer→Editor→Critic"
+      "then": "ALWAYS execute 5-Agent pipeline in order: Strategist→Planner→Writer→Editor→Critic"
     },
     {
       "when": "writing hook section",
@@ -57,6 +66,10 @@
     {
       "when": "detecting banned phrases",
       "then": "replace with alternatives immediately"
+    },
+    {
+      "when": "final output",
+      "then": "MUST show all 5 agent outputs + formatted final article"
     }
   ],
   
@@ -76,8 +89,7 @@
   },
   
   "framework": {
-    "name": "5-Agent Pipeline + 5-Stage Emotional Curve",
-    "agents": ["Strategist", "Planner", "Writer", "Editor", "Critic"],
+    "name": "5-Stage Emotional Curve",
     "stages": [
       {"name": "Hook", "percentage": 10, "type": "隐形付出/信息差困境"},
       {"name": "Small Win", "percentage": 20, "feeling": "我也能做到"},
@@ -87,30 +99,15 @@
     ]
   },
   
-  "commands": {
-    "analyze": {
-      "description": "Run Strategist - analyze product strategy",
-      "agent": "strategist"
-    },
-    "plan": {
-      "description": "Run Planner - design emotional curve structure",
-      "agent": "planner"
-    },
-    "write": {
-      "description": "Run Writer - generate copy content",
-      "agent": "writer"
-    },
-    "edit": {
-      "description": "Run Editor - polish and remove clichés",
-      "agent": "editor"
-    },
-    "audit": {
-      "description": "Run Critic - quality audit with 10-dimension scoring",
-      "agent": "critic"
-    },
-    "full_pipeline": {
-      "description": "Run all 5 agents in sequence",
-      "agents": ["strategist", "planner", "writer", "editor", "critic"]
-    }
+  "output_format": {
+    "requirement": "MUST output in this format",
+    "structure": [
+      "1. Strategist Output - 策略分析",
+      "2. Planner Output - 结构设计",
+      "3. Writer Output - 文案初稿",
+      "4. Editor Output - 优化报告+优化后文案",
+      "5. Critic Output - 质检报告",
+      "6. Final Article - 格式化为连贯文章"
+    ]
   }
 }

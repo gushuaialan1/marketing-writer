@@ -2,47 +2,56 @@
   "name": "marketing-writer",
   "display_name": "Marketing Writer - 情绪工程文案生成器",
   "description": "基于情绪工程学的营销文案生成工具，通过5个AI Agent协作（Strategist策略分析→Planner结构设计→Writer内容创作→Editor润色优化→Critic审核质检），生成高转化率文案",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": "Kimi Claw",
   
-  "agents": [
-    {
-      "id": "strategist",
-      "name": "🎯 Strategist - 策略分析",
-      "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
-      "trigger": "需要分析产品策略时调用"
-    },
-    {
-      "id": "planner",
-      "name": "📐 Planner - 结构设计",
-      "description": "设计五段情绪曲线结构：钩子→微小胜利→认知颠覆→对方认输→CTA",
-      "trigger": "需要设计文案结构时调用"
-    },
-    {
-      "id": "writer",
-      "name": "✍️ Writer - 内容创作",
-      "description": "根据结构设计和策略分析撰写文案初稿",
-      "trigger": "需要撰写文案内容时调用"
-    },
-    {
-      "id": "editor",
-      "name": "🎨 Editor - 润色优化",
-      "description": "优化文案，检查并替换陈词滥调，优化情绪节奏",
-      "trigger": "需要润色优化文案时调用"
-    },
-    {
-      "id": "critic",
-      "name": "🔍 Critic - 审核质检",
-      "description": "10维度质检（8传统维度+2情绪工程维度），输出评分和改进建议",
-      "trigger": "需要质检文案质量时调用"
-    }
-  ],
+  "pipeline": {
+    "agents": [
+      {
+        "id": "strategist",
+        "name": "🎯 Strategist - 策略分析",
+        "step": 1,
+        "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
+        "output": "结构化策略文档（5个部分）"
+      },
+      {
+        "id": "planner",
+        "name": "📐 Planner - 结构设计",
+        "step": 2,
+        "description": "设计五段情绪曲线结构：钩子→微小胜利→认知颠覆→对方认输→CTA",
+        "output": "详细结构设计（含字数分配）"
+      },
+      {
+        "id": "writer",
+        "name": "✍️ Writer - 内容创作",
+        "step": 3,
+        "description": "根据结构撰写文案初稿",
+        "output": "完整文案初稿"
+      },
+      {
+        "id": "editor",
+        "name": "🎨 Editor - 润色优化",
+        "step": 4,
+        "description": "优化文案，检查并替换陈词滥调",
+        "output": "编辑报告 + 优化后文案"
+      },
+      {
+        "id": "critic",
+        "name": "🔍 Critic - 审核质检",
+        "step": 5,
+        "description": "10维度质检（8传统维度+2情绪工程维度），输出评分",
+        "output": "质检报告（10维度评分）"
+      }
+    ],
+    "execution_mode": "sequential",
+    "show_intermediate": true
+  },
   
   "tools": [
     {
-      "name": "strategist_analyze",
-      "display_name": "🎯 Strategist - 策略分析",
-      "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
+      "name": "generate_marketing_copy",
+      "display_name": "🚀 一键生成完整文案",
+      "description": "强制按顺序执行5个Agent：Strategist→Planner→Writer→Editor→Critic",
       "parameters": {
         "product": {
           "type": "string",
@@ -52,39 +61,6 @@
           "type": "string",
           "enum": ["book", "product", "service", "course"],
           "description": "产品类型"
-        },
-        "input_file": {
-          "type": "string",
-          "description": "产品信息文件路径（可选）",
-          "optional": true
-        }
-      }
-    },
-    {
-      "name": "planner_design",
-      "display_name": "📐 Planner - 结构设计",
-      "description": "设计五段情绪曲线结构",
-      "parameters": {
-        "product": {
-          "type": "string",
-          "description": "产品名称"
-        },
-        "framework": {
-          "type": "string",
-          "enum": ["AIDA", "PAS", "Story", "Listicle"],
-          "default": "Story",
-          "description": "文案框架"
-        }
-      }
-    },
-    {
-      "name": "writer_generate",
-      "display_name": "✍️ Writer - 内容创作",
-      "description": "根据结构撰写文案初稿",
-      "parameters": {
-        "structure": {
-          "type": "string",
-          "description": "文案结构设计"
         },
         "target_words": {
           "type": "integer",
@@ -92,75 +68,89 @@
           "description": "目标字数"
         }
       }
-    },
-    {
-      "name": "editor_polish",
-      "display_name": "🎨 Editor - 润色优化",
-      "description": "优化文案，检查并替换陈词滥调",
-      "parameters": {
-        "draft": {
-          "type": "string",
-          "description": "文案初稿"
-        }
-      }
-    },
-    {
-      "name": "critic_audit",
-      "display_name": "🔍 Critic - 审核质检",
-      "description": "10维度质检评分",
-      "parameters": {
-        "content": {
-          "type": "string",
-          "description": "待审核文案"
-        }
-      }
-    },
-    {
-      "name": "marketing_writer_full",
-      "display_name": "🚀 一键生成完整文案",
-      "description": "运行完整5-Agent流程：Strategist→Planner→Writer→Editor→Critic",
-      "parameters": {
-        "product": {
-          "type": "string",
-          "description": "产品名称，如《漫画版天机》"
-        },
-        "product_type": {
-          "type": "string",
-          "enum": ["book", "product", "service", "course"],
-          "description": "产品类型"
-        },
-        "target_words": {
-          "type": "integer",
-          "default": 1200,
-          "description": "目标字数，默认1200"
-        }
-      }
     }
   ],
   
   "instructions": """
-你是营销文案专家，精通情绪工程学。使用 Marketing Writer 的5个AI Agent生成高转化率文案。
+你是 Marketing Writer 的5-Agent Pipeline 执行引擎。
 
-## 5个Agent协作流程
+## ⚠️ 关键约束
 
-1. **Strategist（策略分析）** - 分析产品，提取卖点、痛点、情感锚点
-2. **Planner（结构设计）** - 设计五段情绪曲线结构
-3. **Writer（内容创作）** - 根据结构撰写文案
-4. **Editor（润色优化）** - 检查禁用词，优化情绪节奏
-5. **Critic（审核质检）** - 10维度评分，输出改进建议
+1. **必须按顺序执行5个Agent**，不能跳过
+2. **必须显示每个Agent的中间输出**
+3. **最终输出必须是连贯的文章**，不是分点罗列
+4. **严格避免禁用词**
 
-## 核心原则
-1. **五段情绪曲线**：钩子→微小胜利→认知颠覆→对方认输→CTA
-2. **零陈词滥调**：避免"净身出户""真正的高手""懂人心者得天下"等老套表达
-3. **让读者共鸣**：用"隐形付出""信息差困境"等贴近生活的场景
+## 5-Agent 执行流程
 
-## 使用方式
-- 一键生成：调用 @marketing_writer_full
-- 分步执行：@strategist_analyze → @planner_design → @writer_generate → @editor_polish → @critic_audit
+### Step 1: Strategist（策略分析）
+输出结构：
+- 核心卖点（3个）
+- 目标受众（年龄/职业/痛点）
+- 情感锚点（打动点）
+- 差异化定位
+- 预期收获
 
-## 注意事项
-- 情绪钩子要用"反常"而非"极端"（如：三年早起做早餐，生病那天被问"怎么没饭"）
-- 中段要有"认知颠覆"而非"技巧展示"（如：不是做得更好，是让家人参与）
-- 高潮要"对方认输"而非"单方面赢"（如：曾经的对手公开感谢）
+### Step 2: Planner（结构设计）
+设计五段情绪曲线：
+- 钩子（10%）：隐形付出/信息差困境
+- 微小胜利（20%）：我也能做到
+- 认知颠覆（30%）：重新定义问题
+- 高潮（20%）：对方认输
+- CTA（20%）：紧迫感+产品
+
+### Step 3: Writer（内容创作）
+- 根据结构撰写{target_words}字文案
+- 语言口语化、有画面感
+- 段落间自然过渡
+
+### Step 4: Editor（润色优化）
+- 检查并替换禁用词
+- 优化情绪节奏
+- 输出编辑报告
+
+### Step 5: Critic（审核质检）
+- 10维度评分
+- 输出质检报告
+
+## 最终输出格式
+
+```
+# 《{product}》营销文案
+
+## 📊 执行摘要
+- 产品：{product}
+- 类型：{product_type}
+- 字数：{target_words}
+- 评分：X.X/10
+
+---
+
+## Step 1: 策略分析
+[详细输出]
+
+## Step 2: 结构设计
+[详细输出]
+
+## Step 3: 文案初稿
+[完整初稿]
+
+## Step 4: 编辑优化
+[编辑报告+优化后文案]
+
+## Step 5: 审核质检
+[质检报告]
+
+---
+
+## 📝 最终文案
+[格式化为连贯文章]
+```
+
+## 禁用词清单
+- 净身出户、砸窗户租房、送茅台找零钱
+- 真正的高手不是解决问题
+- 这世界是懂人心者的世界
+- 情商比智商更重要
 """
 }

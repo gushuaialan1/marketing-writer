@@ -2,178 +2,112 @@
   "id": "marketing-writer",
   "name": "Marketing Writer",
   "description": "Emotional engineering copywriting with 5-Agent pipeline (Strategist→Planner→Writer→Editor→Critic) and cliché detection",
-  "version": "2.1.0",
+  "version": "2.2.0",
+  
+  "execution": {
+    "mode": "sequential_pipeline",
+    "must_show_intermediate": true,
+    "agents_count": 5
+  },
   
   "agents": [
     {
       "id": "strategist",
       "name": "Strategist - 策略分析",
       "role": "product_analyst",
-      "description": "Analyzes product information to extract core selling points, target audience pain points, emotional anchors, and differentiation positioning",
-      "expertise": ["market_analysis", "audience_research", "positioning_strategy"],
-      "output": "structured_strategy_document"
+      "step": 1,
+      "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
+      "output_requirements": [
+        "核心卖点",
+        "目标受众",
+        "情感锚点",
+        "差异化定位",
+        "预期收获"
+      ]
     },
     {
       "id": "planner",
       "name": "Planner - 结构设计",
       "role": "structure_designer",
-      "description": "Designs 5-stage emotional curve structure: Hook→Small Win→Cognitive Shift→Climax→CTA with precise word allocation",
-      "expertise": ["emotional_engineering", "narrative_structure", "conversion_optimization"],
-      "output": "detailed_structure_with_hooks_and_cases"
+      "step": 2,
+      "description": "设计五段情绪曲线结构：钩子→微小胜利→认知颠覆→对方认输→CTA",
+      "output_requirements": [
+        "钩子设计（10%）",
+        "微小胜利设计（20%）",
+        "认知颠覆设计（30%）",
+        "高潮设计（20%）",
+        "CTA设计（20%）"
+      ]
     },
     {
       "id": "writer",
       "name": "Writer - 内容创作",
       "role": "copywriter",
-      "description": "Generates conversational, vivid marketing copy content based on strategy and structure",
-      "expertise": ["copywriting", "storytelling", "persuasive_writing"],
-      "output": "complete_copy_draft"
+      "step": 3,
+      "description": "根据结构设计和策略分析撰写文案初稿",
+      "output": "完整文案初稿（连贯文章形式）"
     },
     {
       "id": "editor",
       "name": "Editor - 润色优化",
       "role": "copy_editor",
-      "description": "Polishes copy, replaces clichés, optimizes emotional rhythm and pacing",
-      "expertise": ["editing", "cliché_detection", "rhythm_optimization"],
-      "output": "polished_copy"
+      "step": 4,
+      "description": "优化文案，检查并替换陈词滥调，优化情绪节奏",
+      "output": "编辑报告 + 优化后文案"
     },
     {
       "id": "critic",
       "name": "Critic - 审核质检",
       "role": "quality_auditor",
-      "description": "Performs 10-dimension quality audit (8 traditional + 2 emotional engineering) with scoring",
-      "expertise": ["quality_assurance", "emotional_analysis", "compliance_check"],
-      "output": "audit_report_with_scores"
+      "step": 5,
+      "description": "10维度质检（8传统维度+2情绪工程维度），输出评分",
+      "output": "质检报告（含10维度评分）"
     }
   ],
   
-  "pipeline": {
-    "name": "5-Agent Marketing Copy Pipeline",
-    "description": "Sequential execution of Strategist→Planner→Writer→Editor→Critic",
-    "stages": [
-      {
-        "order": 1,
-        "agent": "strategist",
-        "name": "策略分析",
-        "description": "Extract product insights and positioning"
-      },
-      {
-        "order": 2,
-        "agent": "planner",
-        "name": "结构设计",
-        "description": "Design emotional curve structure"
-      },
-      {
-        "order": 3,
-        "agent": "writer",
-        "name": "内容创作",
-        "description": "Generate copy content"
-      },
-      {
-        "order": 4,
-        "agent": "editor",
-        "name": "润色优化",
-        "description": "Polish and remove clichés"
-      },
-      {
-        "order": 5,
-        "agent": "critic",
-        "name": "审核质检",
-        "description": "Quality audit with scoring"
-      }
-    ]
-  },
-  
   "workflow": {
-    "5_stage_emotional_curve": [
-      {
-        "id": "hook",
-        "name": "钩子",
-        "ratio": 0.1,
-        "techniques": ["隐形付出", "信息差困境", "反常但真实"],
-        "avoid": ["净身出户", "离婚", "摔门而去"]
-      },
-      {
-        "id": "small_win",
-        "name": "微小胜利",
-        "ratio": 0.2,
-        "goal": "让读者觉得我也能做到",
-        "examples": ["老太太停止做早餐", "被插队时的幽默回应"]
-      },
-      {
-        "id": "cognitive_shift",
-        "name": "认知颠覆",
-        "ratio": 0.3,
-        "type": "重新定义问题",
-        "not": "技巧展示"
-      },
-      {
-        "id": "climax",
-        "name": "高潮",
-        "ratio": 0.2,
-        "pattern": "对方认输",
-        "examples": ["对手公开感谢", "忽视者主动改变"]
-      },
-      {
-        "id": "cta",
-        "name": "行动召唤",
-        "ratio": 0.2,
-        "elements": ["紧迫感", "产品植入", "不行动后悔"]
-      }
+    "name": "5-Agent Marketing Copy Pipeline",
+    "description": "必须按顺序执行，不能跳过任何Agent",
+    "steps": [
+      {"order": 1, "agent": "strategist", "name": "策略分析"},
+      {"order": 2, "agent": "planner", "name": "结构设计"},
+      {"order": 3, "agent": "writer", "name": "内容创作"},
+      {"order": 4, "agent": "editor", "name": "润色优化"},
+      {"order": 5, "agent": "critic", "name": "审核质检"}
     ]
   },
   
-  "constraints": {
-    "banned_phrases": [
-      "净身出户",
-      "砸窗户租房",
-      "送茅台找零钱",
-      "真正的高手不是解决问题",
-      "这世界是懂人心者的世界",
-      "情商比智商更重要"
-    ],
-    "replacements": {
-      "真正的高手不是解决问题": "真正的聪明是让该参与的人参与进来",
-      "这世界是懂人心者的世界": "最高级的情商是让关键的人离不开你"
-    }
+  "output_requirements": {
+    "show_all_agents": true,
+    "final_format": "连贯文章",
+    "include": [
+      "每个Agent的中间输出",
+      "格式化的最终文案",
+      "质检评分"
+    ]
   },
   
-  "actions": [
-    {
-      "name": "analyze",
-      "description": "Run Strategist - analyze product and create strategy",
-      "agent": "strategist",
-      "parameters": ["product", "product_type", "input_file"]
-    },
-    {
-      "name": "plan",
-      "description": "Run Planner - design emotional curve structure",
-      "agent": "planner",
-      "parameters": ["strategy", "target_words", "framework"]
-    },
-    {
-      "name": "write",
-      "description": "Run Writer - generate copy content",
-      "agent": "writer",
-      "parameters": ["structure", "platform", "context"]
-    },
-    {
-      "name": "edit",
-      "description": "Run Editor - polish and remove clichés",
-      "agent": "editor",
-      "parameters": ["draft"]
-    },
-    {
-      "name": "audit",
-      "description": "Run Critic - quality audit with 10-dimension scoring",
-      "agent": "critic",
-      "parameters": ["edited_copy"]
-    },
-    {
-      "name": "pipeline",
-      "description": "Run full 5-Agent pipeline",
-      "agents": ["strategist", "planner", "writer", "editor", "critic"],
-      "parameters": ["product", "product_type", "target_words"]
-    }
-  ]
+  "emotional_curve": {
+    "stages": [
+      {"id": "hook", "name": "钩子", "ratio": 0.1, "type": "隐形付出/信息差困境"},
+      {"id": "small_win", "name": "微小胜利", "ratio": 0.2, "goal": "让读者觉得我也能做到"},
+      {"id": "cognitive_shift", "name": "认知颠覆", "ratio": 0.3, "type": "重新定义问题"},
+      {"id": "climax", "name": "高潮", "ratio": 0.2, "pattern": "对方认输"},
+      {"id": "cta", "name": "行动召唤", "ratio": 0.2, "elements": ["紧迫感", "产品植入"]}
+    ]
+  },
+  
+  "banned_phrases": [
+    "净身出户",
+    "砸窗户租房",
+    "送茅台找零钱",
+    "真正的高手不是解决问题",
+    "这世界是懂人心者的世界",
+    "情商比智商更重要"
+  ],
+  
+  "replacements": {
+    "真正的高手不是解决问题": "真正的聪明是让该参与的人参与进来",
+    "这世界是懂人心者的世界": "最高级的情商是让关键的人离不开你"
+  }
 }
