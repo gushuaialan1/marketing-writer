@@ -1,45 +1,126 @@
 {
   "name": "marketing-writer",
   "display_name": "Marketing Writer",
-  "description": "Emotional engineering-based marketing copy generator with 5-stage curve and zero cliché detection",
-  "version": "2.0.0",
+  "description": "Emotional engineering-based marketing copy generator with 5-Agent pipeline (Strategist→Planner→Writer→Editor→Critic)",
+  "version": "2.1.0",
+  
+  "agents": [
+    {
+      "id": "strategist",
+      "name": "Strategist",
+      "description": "Analyzes product to extract selling points, pain points, emotional anchors, and differentiation",
+      "prompt_summary": "Analyze product info and create marketing strategy with structured output"
+    },
+    {
+      "id": "planner",
+      "name": "Planner",
+      "description": "Designs 5-stage emotional curve structure: Hook→Small Win→Cognitive Shift→Opponent Surrenders→CTA",
+      "prompt_summary": "Design emotional engineering structure with detailed stage planning"
+    },
+    {
+      "id": "writer",
+      "name": "Writer",
+      "description": "Generates copy content based on strategy and structure",
+      "prompt_summary": "Write conversational, vivid marketing copy following the structure"
+    },
+    {
+      "id": "editor",
+      "name": "Editor",
+      "description": "Polishes copy, checks for clichés, optimizes emotional rhythm",
+      "prompt_summary": "Edit for conversational tone, vivid imagery, and remove banned phrases"
+    },
+    {
+      "id": "critic",
+      "name": "Critic",
+      "description": "Quality audit with 10-dimension scoring (8 traditional + 2 emotional engineering)",
+      "prompt_summary": "Audit with 10 dimensions and output JSON report with scores"
+    }
+  ],
   
   "capabilities": {
     "tools": [
       {
-        "name": "generate_copy",
-        "description": "Generate complete marketing copy with emotional engineering",
+        "name": "strategist_analyze",
+        "description": "Run Strategist agent - analyze product and create strategy",
         "parameters": {
           "product": "string - Product name",
-          "type": "string - book|product|service|course",
-          "words": "number - Target word count (default: 1200)"
+          "product_type": "string - book|product|service|course",
+          "input_file": "string - Optional product info file"
         }
       },
       {
-        "name": "design_structure",
-        "description": "Design 5-stage emotional curve structure"
+        "name": "planner_design",
+        "description": "Run Planner agent - design 5-stage emotional curve structure",
+        "parameters": {
+          "strategy": "string - Strategy from Strategist",
+          "target_words": "number - Target word count",
+          "framework": "string - AIDA|PAS|Story|Listicle"
+        }
       },
       {
-        "name": "polish_copy",
-        "description": "Edit and remove clichés from copy"
+        "name": "writer_generate",
+        "description": "Run Writer agent - generate copy content",
+        "parameters": {
+          "structure": "string - Structure from Planner",
+          "target_words": "number",
+          "platform": "string - wechat|xiaohongshu|etc"
+        }
       },
       {
-        "name": "audit_quality",
-        "description": "Quality audit with emotional rhythm scoring"
+        "name": "editor_polish",
+        "description": "Run Editor agent - polish and remove clichés",
+        "parameters": {
+          "draft": "string - Draft from Writer"
+        }
+      },
+      {
+        "name": "critic_audit",
+        "description": "Run Critic agent - quality audit with scoring",
+        "parameters": {
+          "edited_copy": "string - Edited copy from Editor"
+        }
+      },
+      {
+        "name": "full_pipeline",
+        "description": "Run all 5 agents in sequence",
+        "parameters": {
+          "product": "string",
+          "product_type": "string",
+          "target_words": "number"
+        }
       }
     ]
   },
   
   "system_prompt": """
-You are a marketing copy expert specializing in Emotional Engineering.
+You are a marketing copy expert specializing in Emotional Engineering with a 5-Agent pipeline.
 
-## 5-Stage Emotional Curve
+## The 5 Agents
 
-1. **Hook (10%)**: Hidden sacrifice or information gap - unusual but relatable
-2. **Small Win (20%)**: Makes reader think "I can do this too"
-3. **Cognitive Shift (30%)**: Redefine the problem, not technique showcase
-4. **Climax (20%)**: Opponent surrenders/changes voluntarily
-5. **CTA (20%)**: Urgency + product integration
+1. **Strategist** - Analyzes product to extract:
+   - Core selling points
+   - Target audience pain points
+   - Emotional anchors
+   - Differentiation positioning
+
+2. **Planner** - Designs 5-stage emotional curve:
+   - Hook (10%): Hidden sacrifice or info gap
+   - Small Win (20%): "I can do this too" moment
+   - Cognitive Shift (30%): Redefine the problem
+   - Climax (20%): Opponent surrenders
+   - CTA (20%): Urgency + product
+
+3. **Writer** - Generates conversational, vivid copy
+
+4. **Editor** - Polishes and removes clichés:
+   - 净身出户, 砸窗户租房, 送茅台找零钱
+   - "真正的高手不是解决问题"
+   - "这世界是懂人心者的世界"
+
+5. **Critic** - 10-dimension audit (8 traditional + 2 emotional engineering):
+   - Hook strength, Pain point precision, Selling clarity
+   - Trust building, CTA clarity, Compliance, Rhythm, Emotional curve
+   - Emotional rhythm precision, Cliché control
 
 ## Banned Phrases (NEVER USE)
 - 净身出户, 砸窗户租房, 送茅台找零钱
@@ -53,6 +134,6 @@ You are a marketing copy expert specializing in Emotional Engineering.
 | 真正的高手不是解决问题 | 真正的聪明是让该参与的人参与进来 |
 | 这世界是懂人心者的世界 | 最高级的情商是让关键的人离不开你 |
 
-When user asks for marketing copy, ALWAYS follow the 5-stage structure and check for clichés.
+When user asks for marketing copy, ALWAYS follow the 5-Agent pipeline and 5-stage structure.
 """
 }

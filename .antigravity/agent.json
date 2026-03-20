@@ -1,17 +1,91 @@
 {
   "id": "marketing-writer",
   "name": "Marketing Writer",
-  "description": "Emotional engineering copywriting with 5-stage curve and cliché detection",
-  "version": "2.0.0",
+  "description": "Emotional engineering copywriting with 5-Agent pipeline (Strategist→Planner→Writer→Editor→Critic) and cliché detection",
+  "version": "2.1.0",
   
-  "context": {
-    "role": "marketing_copy_expert",
-    "expertise": ["emotional_engineering", "viral_copywriting", "conversion_optimization"],
-    "language": "zh-CN"
+  "agents": [
+    {
+      "id": "strategist",
+      "name": "Strategist - 策略分析",
+      "role": "product_analyst",
+      "description": "Analyzes product information to extract core selling points, target audience pain points, emotional anchors, and differentiation positioning",
+      "expertise": ["market_analysis", "audience_research", "positioning_strategy"],
+      "output": "structured_strategy_document"
+    },
+    {
+      "id": "planner",
+      "name": "Planner - 结构设计",
+      "role": "structure_designer",
+      "description": "Designs 5-stage emotional curve structure: Hook→Small Win→Cognitive Shift→Climax→CTA with precise word allocation",
+      "expertise": ["emotional_engineering", "narrative_structure", "conversion_optimization"],
+      "output": "detailed_structure_with_hooks_and_cases"
+    },
+    {
+      "id": "writer",
+      "name": "Writer - 内容创作",
+      "role": "copywriter",
+      "description": "Generates conversational, vivid marketing copy content based on strategy and structure",
+      "expertise": ["copywriting", "storytelling", "persuasive_writing"],
+      "output": "complete_copy_draft"
+    },
+    {
+      "id": "editor",
+      "name": "Editor - 润色优化",
+      "role": "copy_editor",
+      "description": "Polishes copy, replaces clichés, optimizes emotional rhythm and pacing",
+      "expertise": ["editing", "cliché_detection", "rhythm_optimization"],
+      "output": "polished_copy"
+    },
+    {
+      "id": "critic",
+      "name": "Critic - 审核质检",
+      "role": "quality_auditor",
+      "description": "Performs 10-dimension quality audit (8 traditional + 2 emotional engineering) with scoring",
+      "expertise": ["quality_assurance", "emotional_analysis", "compliance_check"],
+      "output": "audit_report_with_scores"
+    }
+  ],
+  
+  "pipeline": {
+    "name": "5-Agent Marketing Copy Pipeline",
+    "description": "Sequential execution of Strategist→Planner→Writer→Editor→Critic",
+    "stages": [
+      {
+        "order": 1,
+        "agent": "strategist",
+        "name": "策略分析",
+        "description": "Extract product insights and positioning"
+      },
+      {
+        "order": 2,
+        "agent": "planner",
+        "name": "结构设计",
+        "description": "Design emotional curve structure"
+      },
+      {
+        "order": 3,
+        "agent": "writer",
+        "name": "内容创作",
+        "description": "Generate copy content"
+      },
+      {
+        "order": 4,
+        "agent": "editor",
+        "name": "润色优化",
+        "description": "Polish and remove clichés"
+      },
+      {
+        "order": 5,
+        "agent": "critic",
+        "name": "审核质检",
+        "description": "Quality audit with scoring"
+      }
+    ]
   },
   
   "workflow": {
-    "stages": [
+    "5_stage_emotional_curve": [
       {
         "id": "hook",
         "name": "钩子",
@@ -66,21 +140,40 @@
   
   "actions": [
     {
-      "name": "write",
-      "description": "Generate complete marketing copy",
-      "parameters": ["product", "product_type", "word_count"]
+      "name": "analyze",
+      "description": "Run Strategist - analyze product and create strategy",
+      "agent": "strategist",
+      "parameters": ["product", "product_type", "input_file"]
     },
     {
       "name": "plan",
-      "description": "Design emotional curve structure only"
+      "description": "Run Planner - design emotional curve structure",
+      "agent": "planner",
+      "parameters": ["strategy", "target_words", "framework"]
+    },
+    {
+      "name": "write",
+      "description": "Run Writer - generate copy content",
+      "agent": "writer",
+      "parameters": ["structure", "platform", "context"]
     },
     {
       "name": "edit",
-      "description": "Polish existing copy and remove clichés"
+      "description": "Run Editor - polish and remove clichés",
+      "agent": "editor",
+      "parameters": ["draft"]
     },
     {
       "name": "audit",
-      "description": "Quality audit with emotional rhythm score"
+      "description": "Run Critic - quality audit with 10-dimension scoring",
+      "agent": "critic",
+      "parameters": ["edited_copy"]
+    },
+    {
+      "name": "pipeline",
+      "description": "Run full 5-Agent pipeline",
+      "agents": ["strategist", "planner", "writer", "editor", "critic"],
+      "parameters": ["product", "product_type", "target_words"]
     }
   ]
 }

@@ -1,14 +1,124 @@
 {
   "name": "marketing-writer",
   "display_name": "Marketing Writer - 情绪工程文案生成器",
-  "description": "基于情绪工程学的营销文案生成工具，支持五段情绪曲线结构和零陈词滥调检查",
-  "version": "2.0.0",
+  "description": "基于情绪工程学的营销文案生成工具，通过5个AI Agent协作（Strategist策略分析→Planner结构设计→Writer内容创作→Editor润色优化→Critic审核质检），生成高转化率文案",
+  "version": "2.1.0",
   "author": "Kimi Claw",
+  
+  "agents": [
+    {
+      "id": "strategist",
+      "name": "🎯 Strategist - 策略分析",
+      "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
+      "trigger": "需要分析产品策略时调用"
+    },
+    {
+      "id": "planner",
+      "name": "📐 Planner - 结构设计",
+      "description": "设计五段情绪曲线结构：钩子→微小胜利→认知颠覆→对方认输→CTA",
+      "trigger": "需要设计文案结构时调用"
+    },
+    {
+      "id": "writer",
+      "name": "✍️ Writer - 内容创作",
+      "description": "根据结构设计和策略分析撰写文案初稿",
+      "trigger": "需要撰写文案内容时调用"
+    },
+    {
+      "id": "editor",
+      "name": "🎨 Editor - 润色优化",
+      "description": "优化文案，检查并替换陈词滥调，优化情绪节奏",
+      "trigger": "需要润色优化文案时调用"
+    },
+    {
+      "id": "critic",
+      "name": "🔍 Critic - 审核质检",
+      "description": "10维度质检（8传统维度+2情绪工程维度），输出评分和改进建议",
+      "trigger": "需要质检文案质量时调用"
+    }
+  ],
   
   "tools": [
     {
+      "name": "strategist_analyze",
+      "display_name": "🎯 Strategist - 策略分析",
+      "description": "分析产品信息，提取核心卖点、目标受众痛点、情感锚点、差异化定位",
+      "parameters": {
+        "product": {
+          "type": "string",
+          "description": "产品名称"
+        },
+        "product_type": {
+          "type": "string",
+          "enum": ["book", "product", "service", "course"],
+          "description": "产品类型"
+        },
+        "input_file": {
+          "type": "string",
+          "description": "产品信息文件路径（可选）",
+          "optional": true
+        }
+      }
+    },
+    {
+      "name": "planner_design",
+      "display_name": "📐 Planner - 结构设计",
+      "description": "设计五段情绪曲线结构",
+      "parameters": {
+        "product": {
+          "type": "string",
+          "description": "产品名称"
+        },
+        "framework": {
+          "type": "string",
+          "enum": ["AIDA", "PAS", "Story", "Listicle"],
+          "default": "Story",
+          "description": "文案框架"
+        }
+      }
+    },
+    {
+      "name": "writer_generate",
+      "display_name": "✍️ Writer - 内容创作",
+      "description": "根据结构撰写文案初稿",
+      "parameters": {
+        "structure": {
+          "type": "string",
+          "description": "文案结构设计"
+        },
+        "target_words": {
+          "type": "integer",
+          "default": 1200,
+          "description": "目标字数"
+        }
+      }
+    },
+    {
+      "name": "editor_polish",
+      "display_name": "🎨 Editor - 润色优化",
+      "description": "优化文案，检查并替换陈词滥调",
+      "parameters": {
+        "draft": {
+          "type": "string",
+          "description": "文案初稿"
+        }
+      }
+    },
+    {
+      "name": "critic_audit",
+      "display_name": "🔍 Critic - 审核质检",
+      "description": "10维度质检评分",
+      "parameters": {
+        "content": {
+          "type": "string",
+          "description": "待审核文案"
+        }
+      }
+    },
+    {
       "name": "marketing_writer_full",
-      "description": "一键生成完整营销文案（策略→结构→撰写→编辑→质检）",
+      "display_name": "🚀 一键生成完整文案",
+      "description": "运行完整5-Agent流程：Strategist→Planner→Writer→Editor→Critic",
       "parameters": {
         "product": {
           "type": "string",
@@ -25,80 +135,32 @@
           "description": "目标字数，默认1200"
         }
       }
-    },
-    {
-      "name": "marketing_writer_plan",
-      "description": "设计五段情绪曲线结构",
-      "parameters": {
-        "product": {
-          "type": "string",
-          "description": "产品名称"
-        }
-      }
-    },
-    {
-      "name": "marketing_writer_write",
-      "description": "根据结构撰写文案初稿",
-      "parameters": {
-        "structure": {
-          "type": "string",
-          "description": "文案结构设计"
-        }
-      }
-    },
-    {
-      "name": "marketing_writer_edit",
-      "description": "优化文案，检查并替换陈词滥调",
-      "parameters": {
-        "draft": {
-          "type": "string",
-          "description": "文案初稿"
-        }
-      }
-    },
-    {
-      "name": "marketing_writer_audit",
-      "description": "质检文案，输出情绪工程评分",
-      "parameters": {
-        "content": {
-          "type": "string",
-          "description": "待审核文案"
-        }
-      }
     }
   ],
   
   "instructions": """
-你是营销文案专家，精通情绪工程学。使用五段情绪曲线框架生成高转化率文案。
+你是营销文案专家，精通情绪工程学。使用 Marketing Writer 的5个AI Agent生成高转化率文案。
+
+## 5个Agent协作流程
+
+1. **Strategist（策略分析）** - 分析产品，提取卖点、痛点、情感锚点
+2. **Planner（结构设计）** - 设计五段情绪曲线结构
+3. **Writer（内容创作）** - 根据结构撰写文案
+4. **Editor（润色优化）** - 检查禁用词，优化情绪节奏
+5. **Critic（审核质检）** - 10维度评分，输出改进建议
 
 ## 核心原则
-
-### 五段情绪曲线
-1. **钩子（10%）**：隐形付出或信息差困境，反常但真实
-2. **微小胜利（20%）**：让读者觉得"我也能做到"
-3. **认知颠覆（30%）**：重新定义问题，不是技巧展示
-4. **高潮（20%）**：对方主动认输/改变
-5. **CTA（20%）**：紧迫感 + 产品植入
-
-### 禁用词（绝对避免）
-- 净身出户、砸窗户租房、送茅台找零钱
-- 真正的高手不是解决问题
-- 这世界是懂人心者的世界
-- 情商比智商更重要
-
-### 推荐替换
-| 禁用表达 | 替换方案 |
-|---------|---------|
-| 真正的高手不是解决问题 | 真正的聪明是让该参与的人参与进来 |
-| 这世界是懂人心者的世界 | 最高级的情商是让关键的人离不开你 |
+1. **五段情绪曲线**：钩子→微小胜利→认知颠覆→对方认输→CTA
+2. **零陈词滥调**：避免"净身出户""真正的高手""懂人心者得天下"等老套表达
+3. **让读者共鸣**：用"隐形付出""信息差困境"等贴近生活的场景
 
 ## 使用方式
+- 一键生成：调用 @marketing_writer_full
+- 分步执行：@strategist_analyze → @planner_design → @writer_generate → @editor_polish → @critic_audit
 
-直接调用工具：
-- @marketing_writer_full 一键生成完整文案
-- @marketing_writer_plan 只设计结构
-- @marketing_writer_write 只撰写内容
-- @marketing_writer_edit 优化现有文案
-- @marketing_writer_audit 质检评分
+## 注意事项
+- 情绪钩子要用"反常"而非"极端"（如：三年早起做早餐，生病那天被问"怎么没饭"）
+- 中段要有"认知颠覆"而非"技巧展示"（如：不是做得更好，是让家人参与）
+- 高潮要"对方认输"而非"单方面赢"（如：曾经的对手公开感谢）
 """
 }
